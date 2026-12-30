@@ -1,10 +1,10 @@
 document.documentElement.classList.add('js');
 const menu = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#navigation');
-// Contact and future WhatsApp integration settings. The enquiry form remains a local preview.
+// Contact and WhatsApp integration settings. The form shares the enquiry directly through WhatsApp.
 const contactConfig = { phone: '+919087890800', whatsapp: '+919087890800', email: 'caringhearts104@gmail.com', office: '11/327-2, Calicut Road, Gudalur, The Nilgiris - 643212, Tamil Nadu - India' };
 const locationOptions = ['Tamil Nadu', 'Kerala', 'Karnataka', 'Puducherry'];
-const whatsappIntegration = { enabled: false, number: contactConfig.whatsapp };
+const whatsappIntegration = { enabled: true, number: contactConfig.whatsapp };
 document.querySelector('#location-list').replaceChildren(...locationOptions.map(location=>{const item=document.createElement('span');item.textContent=location;return item;}));
 function closeMenu(){nav.classList.remove('is-open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');}
 menu.addEventListener('click',()=>{const open=nav.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
@@ -30,18 +30,26 @@ document.querySelectorAll('[data-service]').forEach(button=>button.addEventListe
  document.querySelector('#enquire').scrollIntoView({behavior:'smooth'});
  setTimeout(()=>serviceSelect.focus(),450);
 }));
-form.addEventListener('submit',event=>{
- event.preventDefault();
- if(!form.reportValidity())return;
- const values=new FormData(form);
- document.querySelector('#enquiry-preview').textContent=[`Name: ${values.get('name')}`,`Mobile: ${values.get('mobile')}`,`Location: ${values.get('location')}`,`Service: ${values.get('service')}`,`Preferred duration: ${values.get('duration')}`].join('\n');
- document.querySelector('#preview-dialog').showModal();
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const values = new FormData(form);
+  const message = [
+    "Hello Caring Hearts, I would like to enquire about home care.",
+    "Name: " + values.get("name"),
+    "Mobile: " + values.get("mobile"),
+    "Location: " + values.get("location"),
+    "Service: " + values.get("service"),
+    "Preferred duration: " + values.get("duration")
+  ].join("\n");
+  const whatsappUrl = "https://wa.me/" + whatsappIntegration.number.replace(/\D/g, "") + "?text=" + encodeURIComponent(message);
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
 document.querySelectorAll('.preview-dialog .dialog-close').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
 document.querySelectorAll('[data-policy]').forEach(button=>button.addEventListener('click',()=>{
  const policy=button.dataset.policy;
  document.querySelector('#policy-title').textContent=policy==='privacy'?'Privacy Policy (Draft)':'Terms and Conditions (Draft)';
- document.querySelector('#policy-copy').textContent=policy==='privacy'?'This draft explains that the enquiry form creates a preview in your browser only. This static website does not send or store submitted details. Please contact Caring Hearts directly using the published contact details. Final privacy terms require client approval.':'This draft describes an informational home nursing services website. Service availability, clinical suitability, staffing and pricing must be confirmed directly before arrangements are made. The enquiry form creates a local preview only and does not submit information. Final terms require client approval.';
+ document.querySelector('#policy-copy').textContent=policy==='privacy'?'This draft explains that the enquiry form opens WhatsApp with the details entered by the visitor. This static website does not store submitted details. Final privacy terms require client approval.':'This draft describes an informational home nursing services website. Service availability, clinical suitability, staffing and pricing must be confirmed directly before arrangements are made. The enquiry form opens WhatsApp with the details entered by the visitor and does not store information. Final terms require client approval.';
  document.querySelector('#policy-dialog').showModal();
 }));
 // Contact settings and WhatsApp integration configuration are kept together for future updates.
